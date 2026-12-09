@@ -1,0 +1,276 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-ink: #F6F3EC;
+  --color-card: #EDE8DD;
+  --color-gold: #8E6B2E;
+  --color-cream: #161513;
+  --color-mute: #5C574E;
+
+  --font-sans: "Tajawal", sans-serif;
+  --font-serif: "Amiri", serif;
+  --font-hero: "Cairo", sans-serif;
+}
+
+@layer base {
+  :root {
+    --color-ink: #F6F3EC;
+    --color-card: #EDE8DD;
+    --color-gold: #8E6B2E;
+    --color-cream: #161513;
+    --color-mute: #5C574E;
+
+    --hairline-color: rgba(142, 107, 46, 0.28);
+    --glass-bg: rgba(246, 243, 236, 0.78);
+    --glass-border: rgba(142, 107, 46, 0.22);
+    --btn-hover-text: #FAF8F4;
+    --ph-bg: linear-gradient(135deg, #e7e1d5, #ede8dd 55%, #dfd7c5);
+    --hero-scrim-v: linear-gradient(
+      180deg,
+      rgba(246, 243, 236, 0.66) 0%,
+      rgba(246, 243, 236, 0.32) 38%,
+      rgba(246, 243, 236, 0.9) 74%,
+      #F6F3EC 100%
+    );
+    --hero-scrim-r: radial-gradient(
+      ellipse at 75% 75%,
+      rgba(246, 243, 236, 0.78),
+      transparent 65%
+    );
+    --cta-glow: radial-gradient(
+      ellipse at 50% 100%,
+      rgba(142, 107, 46, 0.14),
+      transparent 65%
+    );
+    --preloader-glow: radial-gradient(
+      ellipse at 50% 45%,
+      rgba(142, 107, 46, 0.12),
+      transparent 60%
+    );
+  }
+
+  .dark {
+    --color-ink: #0C0C0E;
+    --color-card: #141417;
+    --color-gold: #C8A96E;
+    --color-cream: #F5F2EB;
+    --color-mute: #9A958C;
+
+    --hairline-color: rgba(200, 169, 110, 0.28);
+    --glass-bg: rgba(12, 12, 14, 0.68);
+    --glass-border: rgba(200, 169, 110, 0.22);
+    --btn-hover-text: #0C0C0E;
+    --ph-bg: linear-gradient(135deg, #1b1a18, #141417 55%, #221d14);
+    --hero-scrim-v: linear-gradient(
+      180deg,
+      rgba(12, 12, 14, 0.64) 0%,
+      rgba(12, 12, 14, 0.36) 35%,
+      rgba(12, 12, 14, 0.82) 78%,
+      #0C0C0E 100%
+    );
+    --hero-scrim-r: radial-gradient(
+      ellipse at 75% 75%,
+      rgba(12, 12, 14, 0.76),
+      transparent 65%
+    );
+    --cta-glow: radial-gradient(
+      ellipse at 50% 100%,
+      rgba(200, 169, 110, 0.14),
+      transparent 65%
+    );
+    --preloader-glow: radial-gradient(
+      ellipse at 50% 45%,
+      rgba(200, 169, 110, 0.08),
+      transparent 60%
+    );
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  html {
+    background-color: var(--color-ink);
+    color: var(--color-cream);
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-cream);
+    font-family: "Tajawal", sans-serif;
+    overflow-x: clip;
+    transition: background-color 0.35s ease, color 0.35s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-gold);
+    color: var(--btn-hover-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 4px;
+  }
+}
+
+/* Line mask wrapper tuned for Arabic ascenders, descenders, and diacritics */
+.line {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.16em;
+  margin-block: -0.06em;
+}
+
+.line > span {
+  display: block;
+  will-change: transform;
+}
+
+.hairline {
+  border: 1px solid var(--hairline-color);
+}
+
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-bottom: 1px solid var(--glass-border);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border: 1px solid var(--color-gold);
+  color: var(--color-gold);
+  padding: 0.95rem 2rem;
+  border-radius: 999px;
+  transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
+  isolation: isolate;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  will-change: transform;
+}
+
+.btn-gold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-gold);
+  transform: translateY(102%);
+  transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1), background-color 0.35s ease;
+  z-index: -1;
+  border-radius: inherit;
+}
+
+.btn-gold:hover,
+.btn-gold:focus-visible {
+  color: var(--btn-hover-text);
+}
+
+.btn-gold:hover::before,
+.btn-gold:focus-visible::before {
+  transform: translateY(0);
+}
+
+.btn-gold svg {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-gold:hover svg {
+  transform: translateX(-6px);
+}
+
+.ph {
+  background: var(--ph-bg);
+}
+
+.hero-scrim-v {
+  background: var(--hero-scrim-v);
+}
+
+.hero-scrim-r {
+  background: var(--hero-scrim-r);
+}
+
+.cta-glow {
+  background: var(--cta-glow);
+}
+
+.preloader-glow {
+  background: var(--preloader-glow);
+}
+
+.proj-frame {
+  will-change: clip-path, transform, opacity;
+}
+
+.proj-img {
+  position: absolute;
+  inset: -14% 0;
+  height: 128%;
+  width: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.step {
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+  cursor: pointer;
+  text-align: right;
+}
+
+.step[aria-selected="true"] {
+  background: var(--color-card);
+  border-color: var(--color-gold);
+}
+
+.step .n {
+  color: var(--color-mute);
+  transition: color 0.4s ease;
+}
+
+.step[aria-selected="true"] .n {
+  color: var(--color-gold);
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Custom cursor enabled cleanly on fine-pointer desktop devices */
+@media (hover: hover) and (pointer: fine) {
+  .has-custom-cursor,
+  .has-custom-cursor a,
+  .has-custom-cursor button,
+  .has-custom-cursor [data-cursor] {
+    cursor: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}

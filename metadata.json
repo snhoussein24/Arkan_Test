@@ -1,0 +1,8 @@
+{
+  "name": "أركان للعمارة والتصميم الداخلي",
+  "description": "استوديو أركان: عمارة وتصميم داخلي فاخر للفلل والمجالس والمقرات التنفيذية في الرياض.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
