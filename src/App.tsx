@@ -107,7 +107,6 @@ const formatArabicNumber = (n: number) =>
 
 export default function App() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const heroVideoRef = useRef<HTMLVideoElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const panelBodyRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -202,69 +201,10 @@ export default function App() {
         });
       });
 
-      // Hero video scroll-scrub setup (bidirectional up & down)
-      const video = heroVideoRef.current;
-      let videoDuration = 0;
-      let scrollProgress = 0;
-      let targetVideoTime = 0;
-      let currentVideoTime = 0;
-      let videoPrimed = false;
-
-      const syncDuration = () => {
-        if (video && Number.isFinite(video.duration) && video.duration > 0) {
-          videoDuration = video.duration;
-          video.pause();
-          if (reduce) {
-            video.currentTime = Math.min(videoDuration - 0.05, videoDuration * 0.85);
-          } else {
-            targetVideoTime = Math.min(
-              Math.max(0, videoDuration - 0.04),
-              scrollProgress * (videoDuration - 0.04)
-            );
-          }
-        }
-      };
-
-      const primeVideo = () => {
-        if (videoPrimed || !video) return;
-        videoPrimed = true;
-        video
-          .play()
-          .then(() => {
-            video.pause();
-          })
-          .catch(() => {});
-      };
-
-      if (video) {
-        if (video.readyState >= 1) {
-          syncDuration();
-        }
-        video.addEventListener('loadedmetadata', syncDuration);
-        window.addEventListener('touchstart', primeVideo, { passive: true, once: true });
-        window.addEventListener('pointerdown', primeVideo, { passive: true, once: true });
-      }
-
       if (reduce) {
         gsap.set('#hero-sub, #hero-cta', { opacity: 1, y: 0 });
-        return () => {
-          video?.removeEventListener('loadedmetadata', syncDuration);
-          window.removeEventListener('touchstart', primeVideo);
-          window.removeEventListener('pointerdown', primeVideo);
-        };
+        return;
       }
-
-      const scrubVideoTick = () => {
-        if (!video || videoDuration <= 0) return;
-        currentVideoTime += (targetVideoTime - currentVideoTime) * 0.18;
-        if (Math.abs(targetVideoTime - currentVideoTime) < 0.004) {
-          currentVideoTime = targetVideoTime;
-        }
-        if (!video.seeking && Math.abs(video.currentTime - currentVideoTime) > 0.016) {
-          video.currentTime = currentVideoTime;
-        }
-      };
-      gsap.ticker.add(scrubVideoTick);
 
       // Prepare hero load timeline (paused until Preloader curtain lifts)
       const heroTl = gsap.timeline({ paused: true, defaults: { ease: 'power4.out' } });
@@ -272,8 +212,8 @@ export default function App() {
         .from('#nav', { yPercent: -100, opacity: 0, duration: 0.9 })
         .fromTo(
           '#hero-bg',
-          { scale: 1.08 },
-          { scale: 1.03, duration: 1.6, ease: 'power3.out' },
+          { scale: 1.06 },
+          { scale: 1, duration: 1.6, ease: 'power3.out' },
           '<'
         )
         .from(
@@ -316,47 +256,6 @@ export default function App() {
             isDesktop: boolean;
             isMobile: boolean;
           };
-
-          // Pin Hero and scrub video forward/backward seamlessly with scroll up & down
-          ScrollTrigger.create({
-            trigger: '#hero',
-            start: 'top top',
-            end: isMobile ? '+=105%' : '+=145%',
-            pin: true,
-            anticipatePin: 1,
-            scrub: true,
-            onUpdate: (self) => {
-              scrollProgress = self.progress;
-              if (videoDuration > 0) {
-                targetVideoTime = Math.min(
-                  Math.max(0, videoDuration - 0.04),
-                  scrollProgress * (videoDuration - 0.04)
-                );
-              }
-            },
-          });
-
-          gsap.to('#hero-bg', {
-            scale: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '#hero',
-              start: 'top top',
-              end: isMobile ? '+=105%' : '+=145%',
-              scrub: true,
-            },
-          });
-
-          gsap.to('#hero-content', {
-            yPercent: isMobile ? -4 : -7,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '#hero',
-              start: 'top top',
-              end: isMobile ? '+=105%' : '+=145%',
-              scrub: true,
-            },
-          });
 
           // Project cards: Clip-Path Curtain Reveal + Real Scroll Parallax
           document.querySelectorAll<HTMLElement>('.project').forEach((projectEl) => {
@@ -497,13 +396,6 @@ export default function App() {
         ease: 'power3.out',
         scrollTrigger: { trigger: '#panel', start: 'top 90%', once: true },
       });
-
-      return () => {
-        gsap.ticker.remove(scrubVideoTick);
-        video?.removeEventListener('loadedmetadata', syncDuration);
-        window.removeEventListener('touchstart', primeVideo);
-        window.removeEventListener('pointerdown', primeVideo);
-      };
     }, rootRef);
 
     const onLoad = () => ScrollTrigger.refresh();
@@ -713,19 +605,21 @@ export default function App() {
         {/* ============ HERO ============ */}
         <section
           id="hero"
-          className="relative h-screen min-h-[640px] w-full overflow-hidden grain ph"
+          className="relative h-screen min-h-[640px] max-h-[1080px] w-full overflow-hidden grain ph"
         >
           <div id="hero-bg" className="absolute inset-0 w-full h-full will-change-transform">
             <video
-              ref={heroVideoRef}
               className="w-full h-full object-cover"
-              src={HERO_VIDEO}
+              autoPlay
               muted
+              loop
               playsInline
               preload="auto"
               poster={HERO_IMAGE}
               aria-hidden="true"
-            />
+            >
+              <source src={HERO_VIDEO} type="video/mp4" />
+            </video>
           </div>
 
           <div className="absolute inset-0 pointer-events-none hero-scrim-v" />
