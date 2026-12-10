@@ -15,9 +15,10 @@ export interface ProjectItem {
 interface ProjectModalProps {
   project: ProjectItem | null;
   onClose: () => void;
+  closeLabel: string;
 }
 
-export function ProjectModal({ project, onClose }: ProjectModalProps) {
+export function ProjectModal({ project, onClose, closeLabel }: ProjectModalProps) {
   useEffect(() => {
     if (!project) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -44,8 +45,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="إغلاق عرض المشروع"
-          className="absolute top-4 left-4 z-20 w-11 h-11 rounded-full bg-ink/75 border border-gold/40 text-cream hover:text-gold hover:border-gold flex items-center justify-center transition-colors"
+          aria-label={closeLabel}
+          className="absolute top-4 end-4 z-20 w-11 h-11 rounded-full bg-ink/75 border border-gold/40 text-cream hover:text-gold hover:border-gold flex items-center justify-center transition-colors"
         >
           <X className="w-5 h-5" />
         </button>

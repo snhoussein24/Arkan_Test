@@ -106,11 +106,17 @@
   body {
     background-color: var(--color-ink);
     color: var(--color-cream);
-    font-family: "Tajawal", sans-serif;
+    font-family: var(--font-sans);
     overflow-x: clip;
     transition: background-color 0.35s ease, color 0.35s ease;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  html[lang="en"] {
+    --font-sans: "Plus Jakarta Sans", sans-serif;
+    --font-serif: "Cormorant Garamond", serif;
+    --font-hero: "Plus Jakarta Sans", sans-serif;
   }
 
   ::selection {
@@ -121,6 +127,12 @@
   :focus-visible {
     outline: 2px solid var(--color-gold);
     outline-offset: 4px;
+  }
+
+  a,
+  button,
+  [role="tab"] {
+    cursor: pointer;
   }
 }
 
@@ -189,12 +201,20 @@
   transform: translateY(0);
 }
 
-.btn-gold svg {
+.btn-gold svg.btn-arrow {
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.btn-gold:hover svg {
+.btn-gold:hover svg.btn-arrow {
   transform: translateX(-6px);
+}
+
+html[dir="ltr"] .btn-gold svg.btn-arrow {
+  transform: scaleX(-1);
+}
+
+html[dir="ltr"] .btn-gold:hover svg.btn-arrow {
+  transform: scaleX(-1) translateX(-6px);
 }
 
 .ph {
@@ -233,7 +253,7 @@
 .step {
   transition: background-color 0.4s ease, border-color 0.4s ease;
   cursor: pointer;
-  text-align: right;
+  text-align: start;
 }
 
 .step[aria-selected="true"] {
@@ -259,15 +279,6 @@
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* Custom cursor enabled cleanly on fine-pointer desktop devices */
-@media (hover: hover) and (pointer: fine) {
-  .has-custom-cursor,
-  .has-custom-cursor a,
-  .has-custom-cursor button,
-  .has-custom-cursor [data-cursor] {
-    cursor: none !important;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,
