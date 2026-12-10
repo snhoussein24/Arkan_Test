@@ -17,12 +17,21 @@ export interface StatItem {
   offset: boolean;
 }
 
+export interface StudioInfo {
+  whatsappNumber: string;
+  whatsappDisplay: string;
+  whatsappMessage: string;
+  email: string;
+  city: string;
+}
+
 export interface LocaleContent {
   metaTitle: string;
   brandName: string;
   brandSubtitle: string;
   homeAria: string;
   navAria: string;
+  studio: StudioInfo;
   nav: {
     philosophy: string;
     projects: string;
@@ -35,6 +44,8 @@ export interface LocaleContent {
     line2: string;
     subtitle: string;
     cta: string;
+    videoUrl: string;
+    posterUrl: string;
   };
   philosophy: {
     line1: string;
@@ -47,6 +58,7 @@ export interface LocaleContent {
     heading: string;
     lead: string;
     viewAriaPrefix: string;
+    inquiryCtaText: string;
     items: ProjectItem[];
   };
   process: {
@@ -91,6 +103,13 @@ export const CONTENT: Record<Language, LocaleContent> = {
     brandSubtitle: 'للعمارة والتصميم الداخلي',
     homeAria: 'أركان — الصفحة الرئيسية',
     navAria: 'التنقل الرئيسي',
+    studio: {
+      whatsappNumber: '966500000000',
+      whatsappDisplay: '+966 50 000 0000',
+      whatsappMessage: 'السلام عليكم، أريد حجز استشارة مع أركان للعمارة والتصميم الداخلي.',
+      email: 'hello@arkan-studio.sa',
+      city: 'الرياض، المملكة العربية السعودية',
+    },
     nav: {
       philosophy: 'فلسفتنا',
       projects: 'مشاريعنا',
@@ -104,6 +123,8 @@ export const CONTENT: Record<Language, LocaleContent> = {
       subtitle:
         'فلل ومجالس ومقرات تنفيذية تُبنى على تفاصيل دقيقة، وخامات مختارة بعناية، وإشراف هندسي حتى آخر قطعة رخام.',
       cta: 'تحدث معنا على واتساب',
+      videoUrl: '/assets/aistudio/Living_room_camera_glide_extended_c6462819.mp4',
+      posterUrl: '/src/assets/images/hero_arkan_villa_1796675631672.jpg',
     },
     philosophy: {
       line1: 'البيت الجيد لا يُرى،',
@@ -145,10 +166,12 @@ export const CONTENT: Record<Language, LocaleContent> = {
       heading: 'أعمال نفتخر بها',
       lead: 'ثلاثة مشاريع من الرياض، من بيت عائلة إلى مقر شركة، يجمعها اهتمام واحد بالتفاصيل.',
       viewAriaPrefix: 'استعرض مشروع',
+      inquiryCtaText: 'استفسر عن مشروع مشابه',
       items: [
         {
           id: 'malqa',
           location: 'حي الملقا، الرياض',
+          category: 'فلل سكنية',
           title: 'فيلا سكنية خاصة',
           description:
             'فيلا من طابقين بتصميم مفتوح يربط المجلس والصالة بحديقة داخلية، مع أرضيات رخام وإضاءة مخفية تتغير مع ساعات اليوم.',
@@ -158,6 +181,7 @@ export const CONTENT: Record<Language, LocaleContent> = {
         {
           id: 'yasmin',
           location: 'حي الياسمين، الرياض',
+          category: 'مجالس وواجهات',
           title: 'مجلس معاصر وواجهة بلورية',
           description:
             'مجلس رجال بسقف مزخرف بخطوط هادئة، وواجهة بلورية مضيئة تستقبل الضيف بمدخل عميق وإضاءة دافئة.',
@@ -169,6 +193,7 @@ export const CONTENT: Record<Language, LocaleContent> = {
         {
           id: 'olaya',
           location: 'حي العليا، الرياض',
+          category: 'مقرات تنفيذية',
           title: 'مقر تنفيذي ومكاتب إدارية',
           description:
             'مكاتب إدارية على ثلاثة طوابق، تفصل بين الهدوء التنفيذي وحركة الفرق، بخامات تعكس هوية الشركة وتتحمل الاستخدام اليومي.',
@@ -256,6 +281,14 @@ export const CONTENT: Record<Language, LocaleContent> = {
     brandSubtitle: 'Architecture & Interior Design',
     homeAria: 'Arkan — Home',
     navAria: 'Main Navigation',
+    studio: {
+      whatsappNumber: '966500000000',
+      whatsappDisplay: '+966 50 000 0000',
+      whatsappMessage:
+        'Hello, I would like to book an interior design consultation with Arkan Studio.',
+      email: 'hello@arkan-studio.sa',
+      city: 'Riyadh, Saudi Arabia',
+    },
     nav: {
       philosophy: 'Philosophy',
       projects: 'Projects',
@@ -269,6 +302,8 @@ export const CONTENT: Record<Language, LocaleContent> = {
       subtitle:
         'Private villas, majlis lounges, and executive headquarters built on meticulous detailing, curated materials, and engineering supervision down to the final slab of marble.',
       cta: 'Chat on WhatsApp',
+      videoUrl: '/assets/aistudio/Living_room_camera_glide_extended_c6462819.mp4',
+      posterUrl: '/src/assets/images/hero_arkan_villa_1796675631672.jpg',
     },
     philosophy: {
       line1: 'A great home is not just seen,',
@@ -310,10 +345,12 @@ export const CONTENT: Record<Language, LocaleContent> = {
       heading: 'Works We Take Pride In',
       lead: 'Three Riyadh commissions—from a family residence to a corporate headquarters—united by an obsession with detail.',
       viewAriaPrefix: 'View project',
+      inquiryCtaText: 'Inquire About Similar Project',
       items: [
         {
           id: 'malqa',
           location: 'Al-Malqa, Riyadh',
+          category: 'Private Villas',
           title: 'Private Residential Villa',
           description:
             'A two-story open-plan residence connecting the majlis and main lounge to an inner courtyard garden, finished in honed marble with concealed lighting that shifts with the day.',
@@ -323,6 +360,7 @@ export const CONTENT: Record<Language, LocaleContent> = {
         {
           id: 'yasmin',
           location: 'Al-Yasmin, Riyadh',
+          category: 'Majlis & Facades',
           title: 'Contemporary Majlis & Glass Facade',
           description:
             'A men’s majlis featuring a calm coffered ceiling and an illuminated glass facade welcoming guests through a deep architectural threshold and warm lighting.',
@@ -334,6 +372,7 @@ export const CONTENT: Record<Language, LocaleContent> = {
         {
           id: 'olaya',
           location: 'Al-Olaya, Riyadh',
+          category: 'Executive Offices',
           title: 'Executive Headquarters & Offices',
           description:
             'Three floors of executive offices separating leadership calm from team flow, crafted in durable materials tailored to the company’s identity.',
@@ -416,3 +455,219 @@ export const CONTENT: Record<Language, LocaleContent> = {
     },
   },
 };
+
+type JsonRecord = Record<string, unknown>;
+
+const isRecord = (value: unknown): value is JsonRecord =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const asString = (value: unknown, fallback: string): string =>
+  typeof value === 'string' && value.trim().length > 0 ? value : fallback;
+
+function mergeSingleLocale(
+  fallback: LocaleContent,
+  raw: JsonRecord,
+  lang: Language
+): LocaleContent {
+  const studioRaw = isRecord(raw.studio) ? raw.studio : {};
+  const navRaw = isRecord(raw.nav) ? raw.nav : {};
+  const heroRaw = isRecord(raw.hero) ? raw.hero : {};
+  const aboutRaw = isRecord(raw.about) ? raw.about : {};
+  const projectsRaw = isRecord(raw.projects) ? raw.projects : {};
+  const processRaw = isRecord(raw.process) ? raw.process : {};
+  const contactRaw = isRecord(raw.contact) ? raw.contact : {};
+
+  const brandName = asString(studioRaw.name, fallback.brandName);
+  const brandSubtitle = asString(studioRaw.subtitle, fallback.brandSubtitle);
+  const city = asString(studioRaw.city, fallback.studio.city);
+  const whatsappNumber = asString(studioRaw.whatsappNumber, fallback.studio.whatsappNumber);
+  const whatsappDisplay = asString(studioRaw.whatsappDisplay, fallback.studio.whatsappDisplay);
+  const whatsappMessage = asString(studioRaw.whatsappMessage, fallback.studio.whatsappMessage);
+  const email = asString(studioRaw.email, fallback.studio.email);
+
+  const heroTitle = asString(heroRaw.title, '');
+  const heroLine1 = asString(
+    heroRaw.titleLine1,
+    heroTitle ? heroTitle : fallback.hero.line1
+  );
+  const heroLine2 = asString(
+    heroRaw.titleLine2,
+    heroTitle ? '' : fallback.hero.line2
+  );
+
+  const paragraphsRaw = Array.isArray(aboutRaw.paragraphs) ? aboutRaw.paragraphs : null;
+  const p1 = asString(paragraphsRaw?.[0], fallback.philosophy.p1);
+  const p2 = asString(paragraphsRaw?.[1], fallback.philosophy.p2);
+
+  const statsRaw = Array.isArray(aboutRaw.stats) ? aboutRaw.stats : null;
+  const stats: StatItem[] = statsRaw
+    ? statsRaw
+        .filter(isRecord)
+        .map((s, idx) => {
+          const fb = fallback.philosophy.stats[idx] ?? fallback.philosophy.stats[0];
+          return {
+            to: typeof s.to === 'number' && Number.isFinite(s.to) ? s.to : fb.to,
+            suffixAr: typeof s.suffixAr === 'string' ? s.suffixAr : fb.suffixAr,
+            suffixEn: typeof s.suffixEn === 'string' ? s.suffixEn : fb.suffixEn,
+            label: asString(s.label, fb.label),
+            offset: typeof s.offset === 'boolean' ? s.offset : idx % 2 === 1,
+          };
+        })
+    : fallback.philosophy.stats;
+
+  const projectItemsRaw = Array.isArray(projectsRaw.items) ? projectsRaw.items : null;
+  const projectItems: ProjectItem[] = projectItemsRaw
+    ? projectItemsRaw
+        .filter(isRecord)
+        .map((p, idx) => {
+          const fb = fallback.projects.items[idx] ?? fallback.projects.items[0];
+          const title = asString(p.title, fb.title);
+          const location = asString(p.location, fb.location);
+          const rawFullAspect = p.fullAspect;
+          const fullAspect: ProjectItem['fullAspect'] =
+            rawFullAspect === true || rawFullAspect === 'square' || rawFullAspect === 'natural'
+              ? rawFullAspect
+              : rawFullAspect === false
+              ? false
+              : fb.fullAspect;
+
+          return {
+            id: asString(p.id, fb?.id ?? `project-${idx + 1}`),
+            title,
+            location,
+            category: asString(p.category, fb?.category ?? ''),
+            description: asString(p.description, fb.description),
+            image: asString(p.image, fb.image),
+            alt: asString(p.alt, `${title} — ${location}`),
+            reverseOnDesktop:
+              typeof p.reverseOnDesktop === 'boolean' ? p.reverseOnDesktop : idx % 2 === 1,
+            fullAspect,
+          };
+        })
+    : fallback.projects.items;
+
+  const stepsRaw = Array.isArray(processRaw.steps) ? processRaw.steps : null;
+  const steps: ProcessStep[] = stepsRaw
+    ? stepsRaw
+        .filter(isRecord)
+        .map((st, idx) => {
+          const fb = fallback.process.steps[idx] ?? fallback.process.steps[0];
+          const itemsArr = Array.isArray(st.items)
+            ? st.items.filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
+            : fb.items;
+          return {
+            numeral: asString(st.numeral, fb.numeral),
+            title: asString(st.title, fb.title),
+            description: asString(st.description, fb.description),
+            items: itemsArr.length > 0 ? itemsArr : fb.items,
+          };
+        })
+    : fallback.process.steps;
+
+  const whatsappPrefix = lang === 'ar' ? 'واتساب: ' : 'WhatsApp: ';
+
+  return {
+    ...fallback,
+    metaTitle: `${brandName} ${brandSubtitle} — ${city}`,
+    brandName,
+    brandSubtitle,
+    studio: {
+      whatsappNumber,
+      whatsappDisplay,
+      whatsappMessage,
+      email,
+      city,
+    },
+    nav: {
+      philosophy: asString(navRaw.philosophy, fallback.nav.philosophy),
+      projects: asString(navRaw.projects, fallback.nav.projects),
+      process: asString(navRaw.process, fallback.nav.process),
+    },
+    bookConsultation: asString(studioRaw.bookConsultation, fallback.bookConsultation),
+    hero: {
+      ariaLabel: asString(heroRaw.title, `${heroLine1} ${heroLine2}`.trim()),
+      line1: heroLine1,
+      line2: heroLine2,
+      subtitle: asString(heroRaw.subtitle, fallback.hero.subtitle),
+      cta: asString(heroRaw.ctaText, fallback.hero.cta),
+      videoUrl: asString(heroRaw.videoUrl, fallback.hero.videoUrl),
+      posterUrl: asString(heroRaw.posterUrl, fallback.hero.posterUrl),
+    },
+    philosophy: {
+      line1: asString(aboutRaw.line1, fallback.philosophy.line1),
+      line2: asString(aboutRaw.line2, fallback.philosophy.line2),
+      p1,
+      p2,
+      stats: stats.length > 0 ? stats : fallback.philosophy.stats,
+    },
+    projects: {
+      heading: asString(projectsRaw.heading, fallback.projects.heading),
+      lead: asString(projectsRaw.lead, fallback.projects.lead),
+      viewAriaPrefix: fallback.projects.viewAriaPrefix,
+      inquiryCtaText: asString(projectsRaw.inquiryCtaText, fallback.projects.inquiryCtaText),
+      items: projectItems.length > 0 ? projectItems : fallback.projects.items,
+    },
+    process: {
+      heading: asString(processRaw.heading, fallback.process.heading),
+      lead: asString(processRaw.lead, fallback.process.lead),
+      tablistAria: fallback.process.tablistAria,
+      steps: steps.length > 0 ? steps : fallback.process.steps,
+    },
+    contact: {
+      line1: asString(contactRaw.line1, fallback.contact.line1),
+      line2: asString(contactRaw.line2, fallback.contact.line2),
+      subtitle: asString(contactRaw.subtitle, fallback.contact.subtitle),
+      cta: asString(contactRaw.ctaText, fallback.contact.cta),
+    },
+    footer: {
+      brand: brandName,
+      location: `${brandSubtitle}\n${city}`,
+      contactTitle: fallback.footer.contactTitle,
+      whatsappLabel: `${whatsappPrefix}${whatsappDisplay}`,
+      hoursTitle: asString(studioRaw.hoursTitle, fallback.footer.hoursTitle),
+      hoursLine1: asString(studioRaw.hoursLine1, fallback.footer.hoursLine1),
+      hoursLine2: asString(studioRaw.hoursLine2, fallback.footer.hoursLine2),
+      copyright: asString(studioRaw.copyright, fallback.footer.copyright),
+    },
+  };
+}
+
+/**
+ * Merges external `/content.json` payload with the static fallback dictionary.
+ * Top-level keys map to Arabic (`ar`), while optional `en` object maps to English (`en`).
+ */
+export function mergeExternalContent(
+  base: Record<Language, LocaleContent>,
+  rawJson: unknown
+): Record<Language, LocaleContent> {
+  if (!isRecord(rawJson)) return base;
+  const arMerged = mergeSingleLocale(base.ar, rawJson, 'ar');
+  const enRaw = isRecord(rawJson.en) ? rawJson.en : null;
+
+  // Inherit shared media/contact technical fields into EN if not specified in enRaw
+  const enMerged = enRaw
+    ? mergeSingleLocale(base.en, enRaw, 'en')
+    : {
+        ...base.en,
+        studio: {
+          ...base.en.studio,
+          whatsappNumber: arMerged.studio.whatsappNumber,
+          whatsappDisplay: arMerged.studio.whatsappDisplay,
+          email: arMerged.studio.email,
+        },
+        hero: {
+          ...base.en.hero,
+          videoUrl: arMerged.hero.videoUrl,
+          posterUrl: arMerged.hero.posterUrl,
+        },
+        footer: {
+          ...base.en.footer,
+          whatsappLabel: `WhatsApp: ${arMerged.studio.whatsappDisplay}`,
+        },
+      };
+
+  return {
+    ar: arMerged,
+    en: enMerged,
+  };
+}

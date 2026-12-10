@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { MagneticButton } from './MagneticButton';
 
 export interface ProjectItem {
   id: string;
   location: string;
+  category?: string;
   title: string;
   description: string;
   image: string;
@@ -16,9 +18,17 @@ interface ProjectModalProps {
   project: ProjectItem | null;
   onClose: () => void;
   closeLabel: string;
+  whatsappHref?: string;
+  inquiryLabel?: string;
 }
 
-export function ProjectModal({ project, onClose, closeLabel }: ProjectModalProps) {
+export function ProjectModal({
+  project,
+  onClose,
+  closeLabel,
+  whatsappHref,
+  inquiryLabel,
+}: ProjectModalProps) {
   useEffect(() => {
     if (!project) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -39,7 +49,7 @@ export function ProjectModal({ project, onClose, closeLabel }: ProjectModalProps
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-5xl bg-card hairline rounded-3xl overflow-hidden shadow-2xl"
+        className="relative w-full max-w-5xl max-h-[92vh] overflow-y-auto bg-card hairline rounded-3xl shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -62,23 +72,49 @@ export function ProjectModal({ project, onClose, closeLabel }: ProjectModalProps
             referrerPolicy="no-referrer"
             className={
               project.fullAspect
-                ? 'w-full max-h-[68vh] object-contain'
+                ? 'w-full max-h-[62vh] object-contain'
                 : 'w-full h-full object-cover'
             }
           />
-          <div
-            className="absolute inset-0 pointer-events-none bg-gradient-to-t from-card via-card/20 to-transparent"
-          />
+          <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-card via-card/20 to-transparent" />
         </div>
 
-        <div className="p-6 sm:p-10">
-          <p className="text-gold text-sm mb-2">{project.location}</p>
-          <h3 id="project-modal-title" className="font-serif text-3xl sm:text-4xl text-cream mb-4">
-            {project.title}
-          </h3>
-          <p className="text-mute text-base sm:text-lg leading-8 max-w-2xl">
-            {project.description}
-          </p>
+        <div className="p-6 sm:p-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div>
+            <p className="text-gold text-sm mb-2">
+              {project.location}
+              {project.category ? ` · ${project.category}` : ''}
+            </p>
+            <h3 id="project-modal-title" className="font-serif text-3xl sm:text-4xl text-cream mb-4">
+              {project.title}
+            </h3>
+            <p className="text-mute text-base sm:text-lg leading-8 max-w-2xl">
+              {project.description}
+            </p>
+          </div>
+
+          {whatsappHref && inquiryLabel ? (
+            <MagneticButton
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-gold text-sm sm:text-base !py-3 !px-6 self-start md:self-end shrink-0"
+            >
+              <span>{inquiryLabel}</span>
+              <svg
+                className="btn-arrow"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                aria-hidden="true"
+              >
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+            </MagneticButton>
+          ) : null}
         </div>
       </div>
     </div>
