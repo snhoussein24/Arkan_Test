@@ -37,7 +37,6 @@ export default function App() {
   const [activeStep, setActiveStep] = useState(0);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [preloaderActive, setPreloaderActive] = useState(true);
-  const [showFloatingWhatsapp, setShowFloatingWhatsapp] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof document !== 'undefined') {
       return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
@@ -97,16 +96,6 @@ export default function App() {
 
     return () => cancelAnimationFrame(rafId);
   }, [contentVersion]);
-
-  // Reveal floating WhatsApp button gently after user scrolls past initial hero view
-  useEffect(() => {
-    const onScroll = () => {
-      setShowFloatingWhatsapp(window.scrollY > 180);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     const isDark = theme === 'dark';
@@ -1028,36 +1017,23 @@ export default function App() {
       </footer>
 
       {/* ============ FLOATING WHATSAPP BUTTON ============ */}
-      <div
-        className={`fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 transition-[opacity,transform] duration-500 ease-out ${
-          showFloatingWhatsapp
-            ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
-            : 'opacity-0 translate-y-4 scale-90 pointer-events-none'
-        }`}
+      <MagneticButton
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t.ui.whatsappAria}
+        title={t.ui.whatsappAria}
+        className="fixed bottom-4 end-4 sm:bottom-6 sm:end-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full hairline bg-card/90 backdrop-blur-md hover:border-gold transition-colors shadow-xl flex items-center justify-center"
       >
-        <span
+        <svg
+          className="w-6 h-6 sm:w-7 sm:h-7 text-[#25D366]"
+          viewBox="0 0 32 32"
+          fill="currentColor"
           aria-hidden="true"
-          className="wa-pulse-ring absolute inset-0 rounded-full border border-gold/60 bg-gold/10 pointer-events-none"
-        />
-        <MagneticButton
-          href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={t.ui.whatsappAria}
-          title={t.ui.whatsappAria}
-          tabIndex={showFloatingWhatsapp ? 0 : -1}
-          className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-gold/70 bg-card/95 backdrop-blur-md text-gold hover:bg-gold hover:text-[var(--btn-hover-text)] hover:border-gold transition-colors duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.35)] flex items-center justify-center"
         >
-          <svg
-            className="w-6 h-6 sm:w-7 sm:h-7"
-            viewBox="0 0 32 32"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M16.004 2.667C8.64 2.667 2.67 8.636 2.67 16c0 2.348.613 4.64 1.778 6.66L2.667 29.333l6.835-1.752A13.28 13.28 0 0 0 16.004 29.333c7.363 0 13.33-5.97 13.33-13.333 0-7.364-5.967-13.333-13.33-13.333Zm7.772 18.826c-.324.91-1.908 1.745-2.64 1.848-.675.095-1.529.134-2.467-.164-.568-.18-1.298-.42-2.237-.825-3.937-1.698-6.507-5.658-6.703-5.92-.196-.262-1.602-2.132-1.602-4.067 0-1.936 1.014-2.887 1.374-3.28.36-.393.785-.491 1.047-.491.262 0 .524.003.753.014.242.011.566-.092.886.676.327.786 1.113 2.717 1.211 2.914.098.196.163.426.032.688-.13.262-.196.426-.392.655-.197.23-.413.513-.589.688-.196.197-.4.41-.172.802.229.393 1.016 1.678 2.182 2.718 1.5 1.337 2.765 1.752 3.158 1.948.393.196.622.164.851-.098.23-.262.982-1.146 1.244-1.54.262-.392.524-.327.884-.196.36.13 2.29 1.08 2.683 1.277.393.196.655.294.753.458.098.164.098.95-.226 1.86Z" />
-          </svg>
-        </MagneticButton>
-      </div>
+          <path d="M16.004 2.667C8.64 2.667 2.67 8.636 2.67 16c0 2.348.613 4.64 1.778 6.66L2.667 29.333l6.835-1.752A13.28 13.28 0 0 0 16.004 29.333c7.363 0 13.33-5.97 13.33-13.333 0-7.364-5.967-13.333-13.33-13.333Zm7.772 18.826c-.324.91-1.908 1.745-2.64 1.848-.675.095-1.529.134-2.467-.164-.568-.18-1.298-.42-2.237-.825-3.937-1.698-6.507-5.658-6.703-5.92-.196-.262-1.602-2.132-1.602-4.067 0-1.936 1.014-2.887 1.374-3.28.36-.393.785-.491 1.047-.491.262 0 .524.003.753.014.242.011.566-.092.886.676.327.786 1.113 2.717 1.211 2.914.098.196.163.426.032.688-.13.262-.196.426-.392.655-.197.23-.413.513-.589.688-.196.197-.4.41-.172.802.229.393 1.016 1.678 2.182 2.718 1.5 1.337 2.765 1.752 3.158 1.948.393.196.622.164.851-.098.23-.262.982-1.146 1.244-1.54.262-.392.524-.327.884-.196.36.13 2.29 1.08 2.683 1.277.393.196.655.294.753.458.098.164.098.95-.226 1.86Z" />
+        </svg>
+      </MagneticButton>
 
       <ProjectModal
         project={selectedProject}
