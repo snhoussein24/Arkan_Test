@@ -4,9 +4,16 @@ import gsap from 'gsap';
 interface PreloaderProps {
   onRevealStart: () => void;
   onComplete: () => void;
+  brandName?: string;
+  brandSubtitle?: string;
 }
 
-export function Preloader({ onRevealStart, onComplete }: PreloaderProps) {
+export function Preloader({
+  onRevealStart,
+  onComplete,
+  brandName = 'أركان',
+  brandSubtitle = 'للعمارة والتصميم الداخلي',
+}: PreloaderProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLSpanElement>(null);
   const subRef = useRef<HTMLSpanElement>(null);
@@ -92,7 +99,7 @@ export function Preloader({ onRevealStart, onComplete }: PreloaderProps) {
             ref={logoRef}
             className="block font-serif text-6xl sm:text-7xl md:text-8xl text-gold leading-none tracking-normal opacity-0"
           >
-            أركان
+            {brandName}
           </span>
         </div>
         <div className="overflow-hidden mt-3">
@@ -100,13 +107,13 @@ export function Preloader({ onRevealStart, onComplete }: PreloaderProps) {
             ref={subRef}
             className="block text-xs sm:text-sm text-mute tracking-wide opacity-0"
           >
-            للعمارة والتصميم الداخلي
+            {brandSubtitle}
           </span>
         </div>
         <div className="w-36 sm:w-44 h-px bg-gold/20 mt-6 overflow-hidden">
           <div
             ref={lineRef}
-            className="w-full h-full bg-gold origin-right scale-x-0"
+            className="w-full h-full bg-gold rtl:origin-right ltr:origin-left scale-x-0"
           />
         </div>
       </div>

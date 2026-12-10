@@ -7,103 +7,21 @@ import { Preloader } from './components/Preloader';
 import { CustomCursor } from './components/CustomCursor';
 import { MagneticButton } from './components/MagneticButton';
 import { ProjectModal, type ProjectItem } from './components/ProjectModal';
+import { CONTENT, type Language } from './i18n';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const WHATSAPP_HREF =
+const WHATSAPP_HREF_AR =
   'https://wa.me/966500000000?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AD%D8%AC%D8%B2%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D9%85%D8%B9%20%D8%A3%D8%B1%D9%83%D8%A7%D9%86%20%D9%84%D9%84%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D8%A7%D9%84%D8%AF%D8%A7%D8%AE%D9%84%D9%8A.';
+
+const WHATSAPP_HREF_EN =
+  'https://wa.me/966500000000?text=Hello%2C%20I%20would%20like%20to%20book%20an%20interior%20design%20consultation%20with%20Arkan%20Studio.';
 
 const HERO_VIDEO = '/assets/aistudio/Living_room_camera_glide_extended_c6462819.mp4';
 const HERO_IMAGE = '/src/assets/images/hero_arkan_villa_1796675631672.jpg';
 
-const PROJECTS: ProjectItem[] = [
-  {
-    id: 'malqa',
-    location: 'حي الملقا، الرياض',
-    title: 'فيلا سكنية خاصة',
-    description:
-      'فيلا من طابقين بتصميم مفتوح يربط المجلس والصالة بحديقة داخلية، مع أرضيات رخام وإضاءة مخفية تتغير مع ساعات اليوم.',
-    image: '/src/assets/images/project_malqa_villa_1796675632379.jpg',
-    alt: 'فيلا سكنية خاصة في حي الملقا، الرياض',
-  },
-  {
-    id: 'yasmin',
-    location: 'حي الياسمين، الرياض',
-    title: 'مجلس معاصر وواجهة بلورية',
-    description:
-      'مجلس رجال بسقف مزخرف بخطوط هادئة، وواجهة بلورية مضيئة تستقبل الضيف بمدخل عميق وإضاءة دافئة.',
-    image: '/assets/aistudio/Villa_Riyadh_3802659b.jpg',
-    alt: 'مجلس معاصر وواجهة بلورية في حي الياسمين، الرياض',
-    reverseOnDesktop: true,
-    fullAspect: 'natural',
-  },
-  {
-    id: 'olaya',
-    location: 'حي العليا، الرياض',
-    title: 'مقر تنفيذي ومكاتب إدارية',
-    description:
-      'مكاتب إدارية على ثلاثة طوابق، تفصل بين الهدوء التنفيذي وحركة الفرق، بخامات تعكس هوية الشركة وتتحمل الاستخدام اليومي.',
-    image: '/assets/aistudio/Office_Interior_Riyadh_5c2b6b85.png',
-    alt: 'مقر تنفيذي ومكاتب إدارية في حي العليا، الرياض',
-    fullAspect: true,
-  },
-];
-
-interface ProcessStep {
-  numeral: string;
-  title: string;
-  description: string;
-  items: string[];
-}
-
-const PROCESS_STEPS: ProcessStep[] = [
-  {
-    numeral: '١',
-    title: 'الدراسة والتصور ثلاثي الأبعاد',
-    description:
-      'نبدأ بجلسة استماع وزيارة للموقع، ثم نحوّل احتياجك إلى مخططات وتصور ثلاثي الأبعاد واقعي، فترى المساحة قبل أن يُوضع فيها حجر واحد.',
-    items: [
-      'زيارة الموقع ورفع المقاسات',
-      'مخططات توزيع الفراغات',
-      'تصور ثلاثي الأبعاد وجولة افتراضية',
-      'تعديلات حتى تعتمد التصميم',
-    ],
-  },
-  {
-    numeral: '٢',
-    title: 'اختيار الخامات والرخام',
-    description:
-      'نصحبك إلى المعارض والمصانع لاختيار الرخام والحجر والخشب والأقمشة بيدك، ونجهز لوحة خامات متكاملة تضمن انسجام كل ما في المشروع.',
-    items: [
-      'لوحة خامات وألوان معتمدة',
-      'اختيار الرخام والحجر من المصدر',
-      'الإضاءة والأثاث والتفاصيل',
-      'جدول كميات وميزانية واضحة',
-    ],
-  },
-  {
-    numeral: '٣',
-    title: 'التنفيذ والإشراف الهندسي',
-    description:
-      'يتابع مهندسنا الموقع بشكل دوري، ويراجع كل مرحلة مع المقاول والحرفيين، ونسلّمك المشروع مطابقًا للتصميم المعتمد وفي الموعد المتفق عليه.',
-    items: [
-      'جدول زمني ومتابعة أسبوعية',
-      'مراجعة جودة كل مرحلة',
-      'تنسيق المقاولين والحرفيين',
-      'تسليم نهائي وضمان على الأعمال',
-    ],
-  },
-];
-
-const STATS = [
-  { to: 120, suffix: '+', label: 'مشروع منفذ في مختلف أحياء الرياض', offset: false },
-  { to: 15, suffix: '+', label: 'سنة من الخبرة في العمارة والتصميم الداخلي', offset: true },
-  { to: 40, suffix: '+', label: 'مهندس وفني وحرفي في فريق واحد', offset: false },
-  { to: 98, suffix: '٪', label: 'من العملاء يعودون لمشروع ثانٍ معنا', offset: true },
-];
-
-const formatArabicNumber = (n: number) =>
-  Math.round(n).toLocaleString('ar-EG', { useGrouping: false });
+const formatStatNumber = (n: number, lang: Language) =>
+  Math.round(n).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US', { useGrouping: false });
 
 export default function App() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -112,8 +30,17 @@ export default function App() {
   const progressRef = useRef<HTMLDivElement>(null);
   const heroTlRef = useRef<gsap.core.Timeline | null>(null);
 
+  const [lang, setLang] = useState<Language>(() => {
+    if (typeof document !== 'undefined') {
+      return document.documentElement.lang === 'en' ? 'en' : 'ar';
+    }
+    return 'ar';
+  });
+  const langRef = useRef<Language>(lang);
+  langRef.current = lang;
+
   const [activeStep, setActiveStep] = useState(0);
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [preloaderActive, setPreloaderActive] = useState(true);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof document !== 'undefined') {
@@ -121,6 +48,12 @@ export default function App() {
     }
     return 'dark';
   });
+
+  const t = CONTENT[lang];
+  const whatsappHref = lang === 'ar' ? WHATSAPP_HREF_AR : WHATSAPP_HREF_EN;
+  const selectedProject: ProjectItem | null = selectedProjectId
+    ? t.projects.items.find((p) => p.id === selectedProjectId) ?? null
+    : null;
 
   useEffect(() => {
     const isDark = theme === 'dark';
@@ -132,8 +65,31 @@ export default function App() {
     }
   }, [theme]);
 
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = CONTENT[lang].metaTitle;
+    try {
+      localStorage.setItem('arkan-lang', lang);
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+
+    // Reformat any already-counted or resting stat numbers immediately on language toggle
+    document.querySelectorAll<HTMLElement>('.count').forEach((el) => {
+      const currentVal = Number(el.dataset.val ?? 0);
+      el.textContent = formatStatNumber(currentVal, lang);
+    });
+
+    ScrollTrigger.refresh();
+  }, [lang]);
+
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const toggleLang = useCallback(() => {
+    setLang((prev) => (prev === 'ar' ? 'en' : 'ar'));
   }, []);
 
   const handleRevealStart = useCallback(() => {
@@ -161,7 +117,7 @@ export default function App() {
     if (!reduce) {
       lenis = new Lenis({
         duration: 1.2,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        easing: (tVal) => Math.min(1, 1.001 - Math.pow(2, -10 * tVal)),
         touchMultiplier: 1.1,
       });
       lenisRef.current = lenis;
@@ -175,14 +131,16 @@ export default function App() {
     }
 
     const ctx = gsap.context(() => {
-      // Animated Arabic numeral counters
+      // Animated locale-aware numeral counters
       document.querySelectorAll<HTMLElement>('.count').forEach((el) => {
         const to = Number(el.dataset.to ?? 0);
         if (reduce) {
-          el.textContent = formatArabicNumber(to);
+          el.dataset.val = String(to);
+          el.textContent = formatStatNumber(to, langRef.current);
           return;
         }
-        el.textContent = formatArabicNumber(0);
+        el.dataset.val = '0';
+        el.textContent = formatStatNumber(0, langRef.current);
         const state = { val: 0 };
         ScrollTrigger.create({
           trigger: el,
@@ -194,7 +152,8 @@ export default function App() {
               duration: 2.1,
               ease: 'power3.out',
               onUpdate: () => {
-                el.textContent = formatArabicNumber(state.val);
+                el.dataset.val = String(state.val);
+                el.textContent = formatStatNumber(state.val, langRef.current);
               },
             });
           },
@@ -340,10 +299,10 @@ export default function App() {
             }
           });
 
-          // Process cards (vertical slide on mobile to prevent horizontal overflow, RTL slide on desktop)
+          // Process cards
           gsap.from('.step', {
             opacity: 0,
-            x: isMobile ? 0 : 48,
+            x: isMobile ? 0 : langRef.current === 'ar' ? 48 : -48,
             y: isMobile ? 24 : 0,
             duration: 0.9,
             stagger: 0.12,
@@ -464,7 +423,7 @@ export default function App() {
           if (listItems.length) {
             gsap.fromTo(
               listItems,
-              { opacity: 0, x: 16 },
+              { opacity: 0, x: langRef.current === 'ar' ? 16 : -16 },
               { opacity: 1, x: 0, duration: 0.45, stagger: 0.07, delay: 0.06, ease: 'power3.out' }
             );
           }
@@ -486,24 +445,27 @@ export default function App() {
     }
   }, []);
 
-  const currentStep = PROCESS_STEPS[activeStep];
+  const currentStep = t.process.steps[activeStep];
+  const footerLocationLines = t.footer.location.split('\n');
 
   return (
     <div ref={rootRef} className="min-h-screen bg-ink text-cream font-sans transition-colors duration-300">
       <Preloader
         onRevealStart={handleRevealStart}
         onComplete={handlePreloaderComplete}
+        brandName={t.brandName}
+        brandSubtitle={t.brandSubtitle}
       />
-      <CustomCursor theme={theme} />
+      <CustomCursor theme={theme} label={t.ui.cursorView} />
 
       {/* ============ NAV ============ */}
       <header id="nav" className="fixed top-0 inset-x-0 z-50 glass">
-        <div className="max-w-7xl mx-auto px-5 md:px-10 h-[72px] md:h-[82px] flex items-center justify-between gap-4 md:gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-5 md:px-10 h-[72px] md:h-[82px] flex items-center justify-between gap-3 md:gap-8">
           <a
             href="#top"
             onClick={(e) => handleNavAnchor(e, '#top')}
-            className="flex items-center gap-3 whitespace-nowrap shrink-0 group"
-            aria-label="أركان — الصفحة الرئيسية"
+            className="flex items-center gap-2.5 sm:gap-3 whitespace-nowrap shrink-0 group"
+            aria-label={t.homeAria}
           >
             <svg
               className="w-8 h-8 md:w-10 md:h-10 text-gold shrink-0 transition-transform duration-300 group-hover:scale-105"
@@ -540,62 +502,72 @@ export default function App() {
 
             <div className="flex items-baseline gap-2.5 sm:gap-3">
               <span className="font-serif font-bold text-3xl sm:text-4xl text-gold leading-none">
-                أركان
+                {t.brandName}
               </span>
               <span className="hidden sm:inline text-xs text-mute tracking-wide">
-                للعمارة والتصميم الداخلي
+                {t.brandSubtitle}
               </span>
             </div>
           </a>
 
           <nav
-            className="hidden md:flex items-center gap-8 lg:gap-10 text-base lg:text-lg font-medium text-cream/90"
-            aria-label="التنقل الرئيسي"
+            className="hidden md:flex items-center gap-7 lg:gap-10 text-base lg:text-lg font-medium text-cream/90"
+            aria-label={t.navAria}
           >
             <a
               className="hover:text-gold transition-colors whitespace-nowrap shrink-0"
               href="#philosophy"
               onClick={(e) => handleNavAnchor(e, '#philosophy')}
             >
-              فلسفتنا
+              {t.nav.philosophy}
             </a>
             <a
               className="hover:text-gold transition-colors whitespace-nowrap shrink-0"
               href="#projects"
               onClick={(e) => handleNavAnchor(e, '#projects')}
             >
-              مشاريعنا
+              {t.nav.projects}
             </a>
             <a
               className="hover:text-gold transition-colors whitespace-nowrap shrink-0"
               href="#process"
               onClick={(e) => handleNavAnchor(e, '#process')}
             >
-              مراحل العمل
+              {t.nav.process}
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <button
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <MagneticButton
+              type="button"
+              onClick={toggleLang}
+              aria-label={t.ui.switchLangAria}
+              title={t.ui.switchLangAria}
+              className="btn-gold h-10 sm:h-11 !py-0 !px-3.5 sm:!px-4 text-xs sm:text-sm font-semibold"
+            >
+              <span>{t.ui.switchLangLabel}</span>
+            </MagneticButton>
+
+            <MagneticButton
               type="button"
               onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن'}
-              title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full hairline bg-card/70 hover:border-gold text-gold flex items-center justify-center transition-colors shrink-0"
+              aria-label={theme === 'dark' ? t.ui.switchToLight : t.ui.switchToDark}
+              title={theme === 'dark' ? t.ui.lightTitle : t.ui.darkTitle}
+              className="btn-gold w-10 h-10 sm:w-11 sm:h-11 !p-0"
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
               ) : (
                 <Moon className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
               )}
-            </button>
+            </MagneticButton>
 
             <MagneticButton
               href="#contact"
               onClick={(e) => handleNavAnchor(e, '#contact')}
-              className="btn-gold text-sm sm:text-base font-semibold !py-2.5 !px-5 sm:!px-6"
+              className="btn-gold text-xs sm:text-base font-semibold !py-2 sm:!py-2.5 !px-3.5 sm:!px-6"
             >
-              احجز استشارة
+              {t.bookConsultation}
             </MagneticButton>
           </div>
         </div>
@@ -630,14 +602,18 @@ export default function App() {
             className="relative z-10 h-full max-w-7xl mx-auto px-5 md:px-10 flex flex-col justify-end pb-20 sm:pb-24 md:pb-28 will-change-transform"
           >
             <h1
-              className="font-hero font-extrabold text-cream leading-[1.28] md:leading-[1.2] text-[clamp(2.35rem,7.8vw,7.2rem)]"
-              aria-label="نصمم المساحات التي تُشبهك"
+              className={`font-hero font-extrabold text-cream ${
+                lang === 'ar'
+                  ? 'leading-[1.28] md:leading-[1.2] text-[clamp(2.35rem,7.8vw,7.2rem)]'
+                  : 'leading-[1.12] md:leading-[1.06] tracking-tight text-[clamp(2.25rem,6.8vw,6.25rem)]'
+              }`}
+              aria-label={t.hero.ariaLabel}
             >
               <span className="line">
-                <span className="font-hero font-extrabold text-cream">نصمم المساحات</span>
+                <span className="font-hero font-extrabold text-cream">{t.hero.line1}</span>
               </span>
               <span className="line">
-                <span className="font-hero font-extrabold text-gold">التي تُشبهك</span>
+                <span className="font-hero font-extrabold text-gold">{t.hero.line2}</span>
               </span>
             </h1>
 
@@ -646,19 +622,19 @@ export default function App() {
                 id="hero-sub"
                 className="max-w-xl text-mute text-base sm:text-lg md:text-xl leading-8 sm:leading-9 opacity-0"
               >
-                فلل ومجالس ومقرات تنفيذية تُبنى على تفاصيل دقيقة، وخامات مختارة بعناية، وإشراف هندسي
-                حتى آخر قطعة رخام.
+                {t.hero.subtitle}
               </p>
 
               <MagneticButton
                 id="hero-cta"
-                href={WHATSAPP_HREF}
+                href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-gold self-start opacity-0"
               >
-                <span>تحدث معنا على واتساب</span>
+                <span>{t.hero.cta}</span>
                 <svg
+                  className="btn-arrow"
                   width="20"
                   height="20"
                   viewBox="0 0 24 24"
@@ -687,38 +663,31 @@ export default function App() {
             <div className="md:col-span-7">
               <h2 className="font-serif text-4xl md:text-6xl leading-[1.32] mb-8 md:mb-10 reveal-lines">
                 <span className="line">
-                  <span>البيت الجيد لا يُرى،</span>
+                  <span>{t.philosophy.line1}</span>
                 </span>
                 <span className="line">
-                  <span>بل يُحَسّ.</span>
+                  <span>{t.philosophy.line2}</span>
                 </span>
               </h2>
               <div className="space-y-6 text-mute text-base sm:text-lg leading-9 sm:leading-10 max-w-2xl reveal-block">
-                <p>
-                  نبدأ من طريقة عيشك لا من كتالوج الخامات: كيف يستقبل بيتك ضيوفه، أين تجلس العائلة
-                  عند المغرب، وكيف يدخل ضوء الرياض إلى الغرفة في كل ساعة من اليوم.
-                </p>
-                <p>
-                  نمزج الدفء الخليجي بالخطوط المعاصرة، ونكتب لكل مشروع لغة خاصة من الحجر والخشب
-                  والرخام والإضاءة، ثم نتابع التنفيذ في الموقع بأنفسنا حتى يطابق ما سلّمناه لك على
-                  الورق.
-                </p>
+                <p>{t.philosophy.p1}</p>
+                <p>{t.philosophy.p2}</p>
               </div>
             </div>
 
             <div className="md:col-span-5 grid grid-cols-2 gap-4 sm:gap-5 content-start">
-              {STATS.map((stat) => (
+              {t.philosophy.stats.map((stat) => (
                 <div
-                  key={stat.label}
+                  key={stat.to}
                   className={`hairline bg-card rounded-2xl p-5 sm:p-7 stat ${
                     stat.offset ? 'md:translate-y-10' : ''
                   }`}
                 >
                   <div className="font-serif text-5xl sm:text-6xl text-gold leading-none tabular-nums">
                     <span className="count" data-to={stat.to}>
-                      ٠
+                      {formatStatNumber(0, lang)}
                     </span>
-                    <span>{stat.suffix}</span>
+                    <span>{lang === 'ar' ? stat.suffixAr : stat.suffixEn}</span>
                   </div>
                   <p className="mt-3 sm:mt-4 text-mute text-xs sm:text-sm leading-6 sm:leading-7">
                     {stat.label}
@@ -735,16 +704,16 @@ export default function App() {
             <div className="flex flex-col gap-5 md:gap-6 mb-14 md:mb-24">
               <h2 className="font-serif text-4xl md:text-6xl leading-[1.32] reveal-lines">
                 <span className="line">
-                  <span>أعمال نفتخر بها</span>
+                  <span>{t.projects.heading}</span>
                 </span>
               </h2>
               <p className="text-mute max-w-xl leading-8 sm:leading-9 reveal-block">
-                ثلاثة مشاريع من الرياض، من بيت عائلة إلى مقر شركة، يجمعها اهتمام واحد بالتفاصيل.
+                {t.projects.lead}
               </p>
             </div>
 
             <div className="space-y-20 md:space-y-40">
-              {PROJECTS.map((project) => (
+              {t.projects.items.map((project) => (
                 <article
                   key={project.id}
                   className="project grid md:grid-cols-12 gap-7 md:gap-10 items-center"
@@ -752,9 +721,9 @@ export default function App() {
                   <button
                     type="button"
                     data-cursor="project"
-                    onClick={() => setSelectedProject(project)}
-                    aria-label={`استعرض مشروع ${project.title} — ${project.location}`}
-                    className={`proj-frame group block w-full text-right relative overflow-hidden rounded-3xl hairline ph focus-visible:outline-2 focus-visible:outline-gold ${
+                    onClick={() => setSelectedProjectId(project.id)}
+                    aria-label={`${t.projects.viewAriaPrefix} ${project.title} — ${project.location}`}
+                    className={`proj-frame group block w-full text-start relative overflow-hidden rounded-3xl hairline ph focus-visible:outline-2 focus-visible:outline-gold ${
                       project.fullAspect === 'natural'
                         ? 'h-auto'
                         : project.fullAspect
@@ -809,16 +778,20 @@ export default function App() {
           <div className="max-w-7xl mx-auto px-5 md:px-10">
             <h2 className="font-serif text-4xl md:text-6xl leading-[1.32] mb-5 md:mb-6 reveal-lines">
               <span className="line">
-                <span>كيف نعمل معك</span>
+                <span>{t.process.heading}</span>
               </span>
             </h2>
             <p className="text-mute max-w-xl leading-8 sm:leading-9 mb-12 md:mb-16 reveal-block">
-              ثلاث مراحل واضحة، وفي كل مرحلة تعرف ما سيحدث وما ننتظره منك.
+              {t.process.lead}
             </p>
 
             <div className="grid md:grid-cols-12 gap-6 md:gap-8">
-              <div className="md:col-span-5 flex flex-col gap-3.5 sm:gap-4" role="tablist" aria-label="مراحل العمل">
-                {PROCESS_STEPS.map((step, i) => {
+              <div
+                className="md:col-span-5 flex flex-col gap-3.5 sm:gap-4"
+                role="tablist"
+                aria-label={t.process.tablistAria}
+              >
+                {t.process.steps.map((step, i) => {
                   const selected = activeStep === i;
                   return (
                     <button
@@ -835,7 +808,7 @@ export default function App() {
                         }
                       }}
                     >
-                      <span className="n font-serif text-3xl sm:text-4xl leading-none shrink-0">
+                      <span className="n font-serif text-3xl sm:text-4xl leading-none shrink-0 tabular-nums">
                         {step.numeral}
                       </span>
                       <span className="text-lg sm:text-xl font-medium leading-snug">
@@ -853,7 +826,7 @@ export default function App() {
               >
                 <div
                   ref={progressRef}
-                  className="absolute top-0 inset-x-0 h-px bg-gold origin-right will-change-transform"
+                  className="absolute top-0 inset-x-0 h-px bg-gold rtl:origin-right ltr:origin-left will-change-transform"
                   style={{ transform: 'scaleX(0.3333)' }}
                 />
                 <div ref={panelBodyRef} id="panel-body">
@@ -883,23 +856,24 @@ export default function App() {
           <div className="relative max-w-4xl mx-auto px-5 md:px-10 text-center">
             <h2 className="font-serif text-4xl sm:text-5xl md:text-7xl leading-[1.28] mb-7 md:mb-8 reveal-lines">
               <span className="line">
-                <span>ابدأ مشروعك</span>
+                <span>{t.contact.line1}</span>
               </span>
               <span className="line">
-                <span>بمحادثة واحدة</span>
+                <span>{t.contact.line2}</span>
               </span>
             </h2>
             <p className="text-mute text-base sm:text-lg leading-8 sm:leading-9 max-w-xl mx-auto mb-10 md:mb-12 reveal-block">
-              أخبرنا عن موقع المشروع ونوعه، وسيتواصل معك أحد مهندسينا لتحديد موعد الاستشارة الأولى.
+              {t.contact.subtitle}
             </p>
             <MagneticButton
-              href={WHATSAPP_HREF}
+              href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-gold text-base sm:text-lg !px-8 sm:!px-10 !py-3.5 sm:!py-4 reveal-block"
             >
-              <span>احجز استشارتك على واتساب</span>
+              <span>{t.contact.cta}</span>
               <svg
+                className="btn-arrow"
                 width="22"
                 height="22"
                 viewBox="0 0 24 24"
@@ -919,22 +893,22 @@ export default function App() {
       <footer className="border-t border-gold/20 bg-ink">
         <div className="max-w-7xl mx-auto px-5 md:px-10 py-14 grid md:grid-cols-3 gap-10 text-sm">
           <div>
-            <p className="font-serif text-3xl text-gold mb-3">أركان</p>
+            <p className="font-serif text-3xl text-gold mb-3">{t.footer.brand}</p>
             <p className="text-mute leading-8">
-              للعمارة والتصميم الداخلي
+              {footerLocationLines[0]}
               <br />
-              الرياض، المملكة العربية السعودية
+              {footerLocationLines[1]}
             </p>
           </div>
           <div className="text-mute leading-8">
-            <p className="text-cream mb-2">تواصل معنا</p>
+            <p className="text-cream mb-2">{t.footer.contactTitle}</p>
             <a
               className="hover:text-gold transition inline-block"
               href="https://wa.me/966500000000"
               target="_blank"
               rel="noopener noreferrer"
             >
-              واتساب: +966 50 000 0000
+              {t.footer.whatsappLabel}
             </a>
             <br />
             <a className="hover:text-gold transition inline-block" href="mailto:hello@arkan-studio.sa">
@@ -942,25 +916,26 @@ export default function App() {
             </a>
           </div>
           <div className="text-mute leading-8">
-            <p className="text-cream mb-2">ساعات العمل</p>
+            <p className="text-cream mb-2">{t.footer.hoursTitle}</p>
             <p>
-              من الأحد إلى الخميس
-              <br />٩ صباحًا — ٦ مساءً
+              {t.footer.hoursLine1}
+              <br />
+              {t.footer.hoursLine2}
             </p>
           </div>
         </div>
         <div className="border-t border-gold/10 py-6 text-center text-xs text-mute">
-          © {new Date().getFullYear()} أركان للعمارة والتصميم الداخلي. جميع الحقوق محفوظة.
+          © {new Date().getFullYear()} {t.footer.copyright}
         </div>
       </footer>
 
       <MagneticButton
-        href={WHATSAPP_HREF}
+        href={whatsappHref}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="تواصل معنا عبر واتساب"
-        title="تواصل معنا عبر واتساب"
-        className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full hairline bg-card/90 backdrop-blur-md hover:border-gold transition-colors shadow-xl flex items-center justify-center"
+        aria-label={t.ui.whatsappAria}
+        title={t.ui.whatsappAria}
+        className="fixed bottom-4 end-4 sm:bottom-6 sm:end-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full hairline bg-card/90 backdrop-blur-md hover:border-gold transition-colors shadow-xl flex items-center justify-center"
       >
         <svg
           className="w-6 h-6 sm:w-7 sm:h-7 text-[#25D366]"
@@ -972,7 +947,11 @@ export default function App() {
         </svg>
       </MagneticButton>
 
-      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <ProjectModal
+        project={selectedProject}
+        onClose={() => setSelectedProjectId(null)}
+        closeLabel={t.ui.closeModalAria}
+      />
     </div>
   );
 }
