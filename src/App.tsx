@@ -7,18 +7,10 @@ import { Preloader } from './components/Preloader';
 import { CustomCursor } from './components/CustomCursor';
 import { MagneticButton } from './components/MagneticButton';
 import { ProjectModal, type ProjectItem } from './components/ProjectModal';
-import { CONTENT, type Language } from './i18n';
+import { CONTENT, mergeExternalContent, type Language, type LocaleContent } from './i18n';
+import { buildProjectInquiryMessage, buildWhatsAppUrl } from './utils/whatsapp';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const WHATSAPP_HREF_AR =
-  'https://wa.me/966500000000?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AD%D8%AC%D8%B2%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D9%85%D8%B9%20%D8%A3%D8%B1%D9%83%D8%A7%D9%86%20%D9%84%D9%84%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D8%A7%D9%84%D8%AF%D8%A7%D8%AE%D9%84%D9%8A.';
-
-const WHATSAPP_HREF_EN =
-  'https://wa.me/966500000000?text=Hello%2C%20I%20would%20like%20to%20book%20an%20interior%20design%20consultation%20with%20Arkan%20Studio.';
-
-const HERO_VIDEO = '/assets/aistudio/Living_room_camera_glide_extended_c6462819.mp4';
-const HERO_IMAGE = '/src/assets/images/hero_arkan_villa_1796675631672.jpg';
 
 const formatStatNumber = (n: number, lang: Language) =>
   Math.round(n).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US', { useGrouping: false });
@@ -29,6 +21,9 @@ export default function App() {
   const panelBodyRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const heroTlRef = useRef<gsap.core.Timeline | null>(null);
+
+  const [contentMap, setContentMap] = useState<Record<Language, LocaleContent>>(CONTENT);
+  const [contentVersion, setContentVersion] = useState(0);
 
   const [lang, setLang] = useState<Language>(() => {
     if (typeof document !== 'undefined') {
@@ -42,6 +37,7 @@ export default function App() {
   const [activeStep, setActiveStep] = useState(0);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [preloaderActive, setPreloaderActive] = useState(true);
+  const [showFloatingWhatsapp, setShowFloatingWhatsapp] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof document !== 'undefined') {
       return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
@@ -49,11 +45,68 @@ export default function App() {
     return 'dark';
   });
 
-  const t = CONTENT[lang];
-  const whatsappHref = lang === 'ar' ? WHATSAPP_HREF_AR : WHATSAPP_HREF_EN;
+  const t = contentMap[lang];
+  const whatsappHref = buildWhatsAppUrl(t.studio.whatsappNumber, t.studio.whatsappMessage);
   const selectedProject: ProjectItem | null = selectedProjectId
     ? t.projects.items.find((p) => p.id === selectedProjectId) ?? null
     : null;
+  const selectedProjectWhatsappHref = selectedProject
+    ? buildWhatsAppUrl(
+        t.studio.whatsappNumber,
+        buildProjectInquiryMessage(selectedProject.title, lang, selectedProject.location)
+      )
+    : undefined;
+
+  // Fetch dynamic CMS content from /content.json with static fallback
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch('/content.json', { cache: 'no-cache' })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((rawJson: unknown) => {
+        if (cancelled) return;
+        setContentMap((prev) => mergeExternalContent(prev, rawJson));
+        setContentVersion((v) => v + 1);
+      })
+      .catch(() => {
+        // Keep static fallback CONTENT silently if /content.json fails to load
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Refresh ScrollTrigger and sync dynamic counters after external content renders
+  useEffect(() => {
+    if (contentVersion === 0) return;
+
+    const rafId = requestAnimationFrame(() => {
+      document.querySelectorAll<HTMLElement>('.count').forEach((el) => {
+        const target = Number(el.dataset.to ?? 0);
+        if (el.dataset.counted === 'true') {
+          el.dataset.val = String(target);
+          el.textContent = formatStatNumber(target, langRef.current);
+        }
+      });
+      ScrollTrigger.refresh();
+    });
+
+    return () => cancelAnimationFrame(rafId);
+  }, [contentVersion]);
+
+  // Reveal floating WhatsApp button gently after user scrolls past initial hero view
+  useEffect(() => {
+    const onScroll = () => {
+      setShowFloatingWhatsapp(window.scrollY > 180);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const isDark = theme === 'dark';
@@ -68,7 +121,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    document.title = CONTENT[lang].metaTitle;
+    document.title = contentMap[lang].metaTitle;
     try {
       localStorage.setItem('arkan-lang', lang);
     } catch {
@@ -82,7 +135,7 @@ export default function App() {
     });
 
     ScrollTrigger.refresh();
-  }, [lang]);
+  }, [lang, contentMap]);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
@@ -133,10 +186,11 @@ export default function App() {
     const ctx = gsap.context(() => {
       // Animated locale-aware numeral counters
       document.querySelectorAll<HTMLElement>('.count').forEach((el) => {
-        const to = Number(el.dataset.to ?? 0);
+        const initialTo = Number(el.dataset.to ?? 0);
         if (reduce) {
-          el.dataset.val = String(to);
-          el.textContent = formatStatNumber(to, langRef.current);
+          el.dataset.counted = 'true';
+          el.dataset.val = String(initialTo);
+          el.textContent = formatStatNumber(initialTo, langRef.current);
           return;
         }
         el.dataset.val = '0';
@@ -147,13 +201,17 @@ export default function App() {
           start: 'top 88%',
           once: true,
           onEnter: () => {
+            const target = Number(el.dataset.to ?? initialTo);
             gsap.to(state, {
-              val: to,
+              val: target,
               duration: 2.1,
               ease: 'power3.out',
               onUpdate: () => {
                 el.dataset.val = String(state.val);
                 el.textContent = formatStatNumber(state.val, langRef.current);
+              },
+              onComplete: () => {
+                el.dataset.counted = 'true';
               },
             });
           },
@@ -224,7 +282,6 @@ export default function App() {
             const info = projectEl.querySelector<HTMLElement>('.info');
 
             if (frame && (img || fullImg)) {
-              // Upward architectural curtain reveal via clip-path
               gsap.fromTo(
                 frame,
                 {
@@ -245,7 +302,6 @@ export default function App() {
               );
 
               if (img) {
-                // Continuous scroll-linked image parallax inside overflow-hidden frame
                 gsap.fromTo(
                   img,
                   {
@@ -265,7 +321,6 @@ export default function App() {
                   }
                 );
               } else if (fullImg) {
-                // Subtle scroll-linked parallax on the frame so full-aspect image stays 100% uncropped
                 gsap.fromTo(
                   frame,
                   { y: isMobile ? -10 : -24 },
@@ -389,13 +444,14 @@ export default function App() {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const bodyEl = panelBodyRef.current;
       const progressEl = progressRef.current;
+      const totalSteps = Math.max(t.process.steps.length, 1);
 
       if (progressEl) {
         if (reduce) {
-          progressEl.style.transform = `scaleX(${(index + 1) / 3})`;
+          progressEl.style.transform = `scaleX(${(index + 1) / totalSteps})`;
         } else {
           gsap.to(progressEl, {
-            scaleX: (index + 1) / 3,
+            scaleX: (index + 1) / totalSteps,
             duration: 0.75,
             ease: 'power3.inOut',
           });
@@ -430,7 +486,7 @@ export default function App() {
         },
       });
     },
-    [activeStep]
+    [activeStep, t.process.steps.length]
   );
 
   // Smooth anchor scrolling with Lenis fallback
@@ -445,8 +501,9 @@ export default function App() {
     }
   }, []);
 
-  const currentStep = t.process.steps[activeStep];
+  const currentStep = t.process.steps[activeStep] ?? t.process.steps[0];
   const footerLocationLines = t.footer.location.split('\n');
+  const footerWhatsappHref = buildWhatsAppUrl(t.studio.whatsappNumber, t.studio.whatsappMessage);
 
   return (
     <div ref={rootRef} className="min-h-screen bg-ink text-cream font-sans transition-colors duration-300">
@@ -563,8 +620,9 @@ export default function App() {
             </MagneticButton>
 
             <MagneticButton
-              href="#contact"
-              onClick={(e) => handleNavAnchor(e, '#contact')}
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
               className="btn-gold text-xs sm:text-base font-semibold !py-2 sm:!py-2.5 !px-3.5 sm:!px-6"
             >
               {t.bookConsultation}
@@ -581,16 +639,17 @@ export default function App() {
         >
           <div id="hero-bg" className="absolute inset-0 w-full h-full will-change-transform">
             <video
+              key={t.hero.videoUrl}
               className="w-full h-full object-cover"
               autoPlay
               muted
               loop
               playsInline
               preload="auto"
-              poster={HERO_IMAGE}
+              poster={t.hero.posterUrl}
               aria-hidden="true"
             >
-              <source src={HERO_VIDEO} type="video/mp4" />
+              <source src={t.hero.videoUrl} type="video/mp4" />
             </video>
           </div>
 
@@ -612,9 +671,11 @@ export default function App() {
               <span className="line">
                 <span className="font-hero font-extrabold text-cream">{t.hero.line1}</span>
               </span>
-              <span className="line">
-                <span className="font-hero font-extrabold text-gold">{t.hero.line2}</span>
-              </span>
+              {t.hero.line2 ? (
+                <span className="line">
+                  <span className="font-hero font-extrabold text-gold">{t.hero.line2}</span>
+                </span>
+              ) : null}
             </h1>
 
             <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-7 md:gap-8">
@@ -676,9 +737,9 @@ export default function App() {
             </div>
 
             <div className="md:col-span-5 grid grid-cols-2 gap-4 sm:gap-5 content-start">
-              {t.philosophy.stats.map((stat) => (
+              {t.philosophy.stats.map((stat, idx) => (
                 <div
-                  key={stat.to}
+                  key={`${idx}-${stat.to}`}
                   className={`hairline bg-card rounded-2xl p-5 sm:p-7 stat ${
                     stat.offset ? 'md:translate-y-10' : ''
                   }`}
@@ -713,62 +774,96 @@ export default function App() {
             </div>
 
             <div className="space-y-20 md:space-y-40">
-              {t.projects.items.map((project) => (
-                <article
-                  key={project.id}
-                  className="project grid md:grid-cols-12 gap-7 md:gap-10 items-center"
-                >
-                  <button
-                    type="button"
-                    data-cursor="project"
-                    onClick={() => setSelectedProjectId(project.id)}
-                    aria-label={`${t.projects.viewAriaPrefix} ${project.title} — ${project.location}`}
-                    className={`proj-frame group block w-full text-start relative overflow-hidden rounded-3xl hairline ph focus-visible:outline-2 focus-visible:outline-gold ${
-                      project.fullAspect === 'natural'
-                        ? 'h-auto'
-                        : project.fullAspect
-                        ? 'aspect-square md:max-w-[660px] md:justify-self-center'
-                        : 'aspect-[4/3] md:aspect-[16/10]'
-                    } ${
-                      project.reverseOnDesktop
-                        ? 'md:col-span-8 md:order-2 order-1'
-                        : 'md:col-span-8'
-                    }`}
-                  >
-                    <img
-                      className={
-                        project.fullAspect === 'natural'
-                          ? 'proj-img-full w-full h-auto block transition-opacity duration-500'
-                          : project.fullAspect
-                          ? 'proj-img-full w-full h-full object-contain block transition-opacity duration-500'
-                          : 'proj-img transition-opacity duration-500'
-                      }
-                      src={project.image}
-                      alt={project.alt}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                    />
-                    <span
-                      className="absolute inset-0 bg-ink/10 group-hover:bg-ink/0 transition-colors duration-500 pointer-events-none"
-                      aria-hidden="true"
-                    />
-                  </button>
+              {t.projects.items.map((project) => {
+                const projectWhatsappHref = buildWhatsAppUrl(
+                  t.studio.whatsappNumber,
+                  buildProjectInquiryMessage(project.title, lang, project.location)
+                );
 
-                  <div
-                    className={`info ${
-                      project.reverseOnDesktop
-                        ? 'md:col-span-4 md:order-1 order-2'
-                        : 'md:col-span-4'
-                    }`}
+                return (
+                  <article
+                    key={project.id}
+                    className="project grid md:grid-cols-12 gap-7 md:gap-10 items-center"
                   >
-                    <p className="text-gold text-sm mb-3 md:mb-4">{project.location}</p>
-                    <h3 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-snug mb-4 md:mb-5">
-                      {project.title}
-                    </h3>
-                    <p className="text-mute text-base leading-8 sm:leading-9">{project.description}</p>
-                  </div>
-                </article>
-              ))}
+                    <button
+                      type="button"
+                      data-cursor="project"
+                      onClick={() => setSelectedProjectId(project.id)}
+                      aria-label={`${t.projects.viewAriaPrefix} ${project.title} — ${project.location}`}
+                      className={`proj-frame group block w-full text-start relative overflow-hidden rounded-3xl hairline ph focus-visible:outline-2 focus-visible:outline-gold ${
+                        project.fullAspect === 'natural'
+                          ? 'h-auto'
+                          : project.fullAspect
+                          ? 'aspect-square md:max-w-[660px] md:justify-self-center'
+                          : 'aspect-[4/3] md:aspect-[16/10]'
+                      } ${
+                        project.reverseOnDesktop
+                          ? 'md:col-span-8 md:order-2 order-1'
+                          : 'md:col-span-8'
+                      }`}
+                    >
+                      <img
+                        className={
+                          project.fullAspect === 'natural'
+                            ? 'proj-img-full w-full h-auto block transition-opacity duration-500'
+                            : project.fullAspect
+                            ? 'proj-img-full w-full h-full object-contain block transition-opacity duration-500'
+                            : 'proj-img transition-opacity duration-500'
+                        }
+                        src={project.image}
+                        alt={project.alt}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                      />
+                      <span
+                        className="absolute inset-0 bg-ink/10 group-hover:bg-ink/0 transition-colors duration-500 pointer-events-none"
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    <div
+                      className={`info ${
+                        project.reverseOnDesktop
+                          ? 'md:col-span-4 md:order-1 order-2'
+                          : 'md:col-span-4'
+                      }`}
+                    >
+                      <p className="text-gold text-sm mb-3 md:mb-4">
+                        {project.location}
+                        {project.category ? ` · ${project.category}` : ''}
+                      </p>
+                      <h3 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-snug mb-4 md:mb-5">
+                        {project.title}
+                      </h3>
+                      <p className="text-mute text-base leading-8 sm:leading-9">
+                        {project.description}
+                      </p>
+                      <div className="mt-6">
+                        <MagneticButton
+                          href={projectWhatsappHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-gold text-sm !py-2.5 !px-5"
+                        >
+                          <span>{t.projects.inquiryCtaText}</span>
+                          <svg
+                            className="btn-arrow"
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            aria-hidden="true"
+                          >
+                            <path d="M19 12H5M11 6l-6 6 6 6" />
+                          </svg>
+                        </MagneticButton>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -795,7 +890,7 @@ export default function App() {
                   const selected = activeStep === i;
                   return (
                     <button
-                      key={step.numeral}
+                      key={`${i}-${step.numeral}`}
                       type="button"
                       className="step hairline rounded-2xl p-5 sm:p-6 min-h-[56px] flex items-center gap-4 sm:gap-5"
                       role="tab"
@@ -904,15 +999,18 @@ export default function App() {
             <p className="text-cream mb-2">{t.footer.contactTitle}</p>
             <a
               className="hover:text-gold transition inline-block"
-              href="https://wa.me/966500000000"
+              href={footerWhatsappHref}
               target="_blank"
               rel="noopener noreferrer"
             >
               {t.footer.whatsappLabel}
             </a>
             <br />
-            <a className="hover:text-gold transition inline-block" href="mailto:hello@arkan-studio.sa">
-              hello@arkan-studio.sa
+            <a
+              className="hover:text-gold transition inline-block"
+              href={`mailto:${t.studio.email}`}
+            >
+              {t.studio.email}
             </a>
           </div>
           <div className="text-mute leading-8">
@@ -924,33 +1022,49 @@ export default function App() {
             </p>
           </div>
         </div>
-        <div className="border-t border-gold/10 py-6 text-center text-xs text-mute">
+        <div className="border-t border-gold/10 pt-6 pb-20 sm:pb-6 px-5 text-center text-xs text-mute">
           © {new Date().getFullYear()} {t.footer.copyright}
         </div>
       </footer>
 
-      <MagneticButton
-        href={whatsappHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={t.ui.whatsappAria}
-        title={t.ui.whatsappAria}
-        className="fixed bottom-4 end-4 sm:bottom-6 sm:end-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full hairline bg-card/90 backdrop-blur-md hover:border-gold transition-colors shadow-xl flex items-center justify-center"
+      {/* ============ FLOATING WHATSAPP BUTTON ============ */}
+      <div
+        className={`fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 transition-[opacity,transform] duration-500 ease-out ${
+          showFloatingWhatsapp
+            ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+            : 'opacity-0 translate-y-4 scale-90 pointer-events-none'
+        }`}
       >
-        <svg
-          className="w-6 h-6 sm:w-7 sm:h-7 text-[#25D366]"
-          viewBox="0 0 32 32"
-          fill="currentColor"
+        <span
           aria-hidden="true"
+          className="wa-pulse-ring absolute inset-0 rounded-full border border-gold/60 bg-gold/10 pointer-events-none"
+        />
+        <MagneticButton
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t.ui.whatsappAria}
+          title={t.ui.whatsappAria}
+          tabIndex={showFloatingWhatsapp ? 0 : -1}
+          className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-gold/70 bg-card/95 backdrop-blur-md text-gold hover:bg-gold hover:text-[var(--btn-hover-text)] hover:border-gold transition-colors duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.35)] flex items-center justify-center"
         >
-          <path d="M16.004 2.667C8.64 2.667 2.67 8.636 2.67 16c0 2.348.613 4.64 1.778 6.66L2.667 29.333l6.835-1.752A13.28 13.28 0 0 0 16.004 29.333c7.363 0 13.33-5.97 13.33-13.333 0-7.364-5.967-13.333-13.33-13.333Zm7.772 18.826c-.324.91-1.908 1.745-2.64 1.848-.675.095-1.529.134-2.467-.164-.568-.18-1.298-.42-2.237-.825-3.937-1.698-6.507-5.658-6.703-5.92-.196-.262-1.602-2.132-1.602-4.067 0-1.936 1.014-2.887 1.374-3.28.36-.393.785-.491 1.047-.491.262 0 .524.003.753.014.242.011.566-.092.886.676.327.786 1.113 2.717 1.211 2.914.098.196.163.426.032.688-.13.262-.196.426-.392.655-.197.23-.413.513-.589.688-.196.197-.4.41-.172.802.229.393 1.016 1.678 2.182 2.718 1.5 1.337 2.765 1.752 3.158 1.948.393.196.622.164.851-.098.23-.262.982-1.146 1.244-1.54.262-.392.524-.327.884-.196.36.13 2.29 1.08 2.683 1.277.393.196.655.294.753.458.098.164.098.95-.226 1.86Z" />
-        </svg>
-      </MagneticButton>
+          <svg
+            className="w-6 h-6 sm:w-7 sm:h-7"
+            viewBox="0 0 32 32"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M16.004 2.667C8.64 2.667 2.67 8.636 2.67 16c0 2.348.613 4.64 1.778 6.66L2.667 29.333l6.835-1.752A13.28 13.28 0 0 0 16.004 29.333c7.363 0 13.33-5.97 13.33-13.333 0-7.364-5.967-13.333-13.33-13.333Zm7.772 18.826c-.324.91-1.908 1.745-2.64 1.848-.675.095-1.529.134-2.467-.164-.568-.18-1.298-.42-2.237-.825-3.937-1.698-6.507-5.658-6.703-5.92-.196-.262-1.602-2.132-1.602-4.067 0-1.936 1.014-2.887 1.374-3.28.36-.393.785-.491 1.047-.491.262 0 .524.003.753.014.242.011.566-.092.886.676.327.786 1.113 2.717 1.211 2.914.098.196.163.426.032.688-.13.262-.196.426-.392.655-.197.23-.413.513-.589.688-.196.197-.4.41-.172.802.229.393 1.016 1.678 2.182 2.718 1.5 1.337 2.765 1.752 3.158 1.948.393.196.622.164.851-.098.23-.262.982-1.146 1.244-1.54.262-.392.524-.327.884-.196.36.13 2.29 1.08 2.683 1.277.393.196.655.294.753.458.098.164.098.95-.226 1.86Z" />
+          </svg>
+        </MagneticButton>
+      </div>
 
       <ProjectModal
         project={selectedProject}
         onClose={() => setSelectedProjectId(null)}
         closeLabel={t.ui.closeModalAria}
+        whatsappHref={selectedProjectWhatsappHref}
+        inquiryLabel={t.projects.inquiryCtaText}
       />
     </div>
   );

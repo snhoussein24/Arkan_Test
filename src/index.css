@@ -280,10 +280,30 @@ html[dir="ltr"] .btn-gold:hover svg.btn-arrow {
 }
 
 
+@keyframes wa-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.48;
+  }
+  65% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+.wa-pulse-ring {
+  animation: wa-pulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
   }
+  .wa-pulse-ring {
+    animation: none !important;
+    opacity: 0 !important;
+  }
 }
+
